@@ -76,7 +76,8 @@
     // Update Oxlint packages together
     {
       "matchDepNames": ["oxlint", "eslint-plugin-oxlint"],
-      "groupName": "oxlint"
+      "groupName": "oxlint",
+      "rangeStrategy": "tilde"
     }
   ]
 }
