@@ -6,13 +6,8 @@
     "group:allNonMajor",
     "helpers:disableTypesNodeMajor",
     ":widenPeerDependencies",
-    ":semanticCommitTypeAll(chore)"
-
-    // For my own library projects, I'm very selective on dependencies,
-    // so the unpublishSafe rule is not needed.
-    // But in an application project with lots of external dependencies,
-    // it's safer to enable it.
-    // "npm:unpublishSafe"
+    ":semanticCommitTypeAll(chore)",
+    "security:minimumReleaseAgeNpm"
   ],
 
   // Should update internal deps in a monorepo
