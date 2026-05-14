@@ -21,6 +21,12 @@
   "rangeStrategy": "bump",
   "labels": ["dependencies"],
 
+  // Run after weekly dependency PRs have had time to merge.
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 0-3 * * 3"]
+  },
+
   // TODO:
   // Fix node & @types/node strategy
   // Should be scheduled on May 1th on every year,
