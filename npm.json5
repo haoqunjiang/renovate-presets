@@ -6,8 +6,7 @@
     "group:allNonMajor",
     "helpers:disableTypesNodeMajor",
     ":widenPeerDependencies",
-    ":semanticCommitTypeAll(chore)",
-    "security:minimumReleaseAgeNpm"
+    ":semanticCommitTypeAll(chore)"
   ],
 
   // Should update internal deps in a monorepo
@@ -34,6 +33,13 @@
   "ignoreDeps": ["node"],
 
   "packageRules": [
+    // Match pnpm's default minimumReleaseAge of 1440 minutes.
+    {
+      "internalChecksFilter": "strict",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "1 day"
+    },
+
     // It's easier to deal with all the Vite plugins at once when Vite ships a new major version
     {
       "extends": ["packages:vite"],
