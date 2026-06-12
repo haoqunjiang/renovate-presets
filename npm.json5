@@ -80,11 +80,13 @@
       "separateMinorPatch": true
     },
 
-    // Update Oxlint packages together
+    // Update Oxlint packages together, even when some are still v0.x.
+    // These packages are usually released together.
     {
-      "matchDepNames": ["oxlint", "eslint-plugin-oxlint"],
+      "matchDepNames": ["oxlint", "eslint-plugin-oxlint", "oxfmt"],
       "groupName": "oxlint",
-      "rangeStrategy": "tilde"
+      "rangeStrategy": "tilde",
+      "separateMinorPatch": false
     }
   ]
 }
