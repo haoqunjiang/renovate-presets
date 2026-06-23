@@ -77,14 +77,15 @@
     {
       "matchCurrentVersion": "/^0./",
       "groupName": "v0.x",
+      "groupSingleUpdates": false,
       "separateMinorPatch": true
     },
 
-    // Update Oxlint packages together, even when some are still v0.x.
+    // Update Oxc packages together, even when some are still v0.x.
     // These packages are usually released together.
     {
       "matchDepNames": ["oxlint", "eslint-plugin-oxlint", "oxfmt"],
-      "groupName": "oxlint",
+      "groupName": "oxc packages",
       "rangeStrategy": "tilde",
       "separateMinorPatch": false
     }
