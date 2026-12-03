@@ -1,0 +1,36 @@
+// For packages that have to run on every maintained Node.js release line, which is typically the case for libraries.
+// What they're developed against follows the oldest maintained release line instead of the active LTS.
+//
+// Requires `node.json5`.
+// It contains nothing but package rules, so that it can also be applied to some of the files only:
+//
+//     "packageRules": [
+//       {
+//         "matchFileNames": ["package.json"],
+//         "extends": ["github>haoqunjiang/renovate-presets:node-oldest-maintained.json5"]
+//       }
+//     ]
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+
+  "packageRules": [
+    // Type-check against the oldest maintained release line,
+    // so that APIs from newer versions aren't used by accident.
+    // e.g. `^20.19.0` becomes `^22.0.0` after April 30, 2026.
+    // Newer versions within the same major come from the lock file maintenance.
+    {
+      "matchPackageNames": ["@types/node"],
+      "overrideDatasource": "custom.node-oldest-maintained",
+      "groupName": "minimum supported Node.js version"
+    },
+
+    // The same goes for `engines.node` ranges that pin a single release line, like `^20.19.0`.
+    {
+      "matchDepTypes": ["engines"],
+      "matchDepNames": ["node"],
+      "overrideDatasource": "custom.node-oldest-maintained",
+      "rangeStrategy": "bump",
+      "groupName": "minimum supported Node.js version"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+// Keeps Node.js versions in step with the Node.js release schedule.
+//
+// - Whatever pins a single release line follows the active LTS:
+//   `@types/node`, `.nvmrc`, `.node-version`, `actions/setup-node`, `engines.node` ranges like `^24.1.0`, etc.
+//   That's what Renovate does by default. This preset only tidies it up.
+// - `engines.node` ranges that admit several release lines, like `>=22` or `^22.18.0 || >=24.12.0`,
+//   state which versions are supported. They lose a release line once it reaches end-of-life.
+//
+// See `node-oldest-maintained.json5` for packages that are developed against the oldest maintained release line instead.
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+
+  // With the `node` versioning, a major version is considered unstable until its release line enters LTS,
+  // so v26 isn't proposed while it's merely "Current", and odd-numbered majors are never proposed.
+  // It's the default for Node.js itself, and part of `config:recommended` for `@types/node`.
+  "extends": ["workarounds:typesNodeVersioning"],
+
+  // The oldest Node.js release line that hasn't reached end-of-life yet,
+  // derived from the official release schedule.
+  // Yields `<major>.0.0` for that line and for every line before it,
+  // so that the newest "release" is always the oldest maintained major.
+  // The lines before it also get a `<major>.9999.9999`.
+  // Renovate needs a release that satisfies the current range to tell which line it's on,
+  // and `<major>.0.0` doesn't satisfy ranges like `^20.19.0`.
+  // It's marked as unstable so that it's never proposed as an update.
+  "customDatasources": {
+    "node-oldest-maintained": {
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/nodejs/Release/main/schedule.json",
+      "format": "json",
+      "transformTemplates": [
+        "( \
+          $today := $substring($now(), 0, 10); \
+          $lines := $each($, function($line, $name) { \
+            { 'major': $number($substringAfter($name, 'v')), 'start': $line.start, 'end': $line.end } \
+          })[major >= 1]; \
+          $oldestMaintained := $min($lines[start <= $today and end > $today].major); \
+          { 'releases': $append( \
+            [$lines[major <= $oldestMaintained].{ 'version': major & '.0.0' }], \
+            [$lines[major < $oldestMaintained].{ 'version': major & '.9999.9999', 'isStable': false }] \
+          ) } \
+        )"
+      ]
+    }
+  },
+
+  // The npm manager can't update `||` ranges like `^20.19.0 || >=22.12.0`,
+  // so track the major version of their first alternative separately.
+  // The match ends right after the first alternative (including the `||`),
+  // and the replacement drops it, e.g. `^20.19.0 || >=22.12.0` becomes `>=22.12.0`.
+  // Single ranges are matched too, only because Renovate needs to find the dependency again after the update.
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)package\\.json$/"],
+      "matchStrings": [
+        '"node"\\s*:\\s*"[\\s~^>=v]*(?<currentValue>\\d+)[^"|]*(?:(?<or>\\|\\|)\\s*)?'
+      ],
+      "depNameTemplate": "node",
+      "depTypeTemplate": "{{#if or}}engines-or-range{{else}}engines-single-range{{/if}}",
+      "datasourceTemplate": "custom.node-oldest-maintained",
+      "versioningTemplate": "npm",
+      "autoReplaceStringTemplate": '"node": "'
+    }
+  ],
+
+  "packageRules": [
+    // Keep the precision of the Node.js version as is, e.g. `24` in `.nvmrc` becomes `26` rather than `26.1.0`.
+    {
+      "matchDepNames": ["node"],
+      "rangeStrategy": "replace"
+    },
+
+    // Move to a new LTS in one PR
+    {
+      "matchDepNames": ["node", "@types/node"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "node"
+    },
+
+    // Raise the minimum supported Node.js version once the previous one reaches end-of-life.
+    // e.g. `>=20` becomes `>=22.0.0` after April 30, 2026.
+    {
+      "matchDepTypes": ["engines"],
+      "matchDepNames": ["node"],
+      "matchCurrentValue": "/^\\s*>=\\s*[\\d.x*]+\\s*$/",
+      "overrideDatasource": "custom.node-oldest-maintained",
+      "rangeStrategy": "bump",
+      "groupName": "minimum supported Node.js version"
+    },
+
+    // `||` ranges are left to the custom manager above
+    {
+      "matchDepTypes": ["engines"],
+      "matchDepNames": ["node"],
+      "matchCurrentValue": "/\\|\\|/",
+      "enabled": false
+    },
+    {
+      "matchDepTypes": ["engines-or-range"],
+      "matchDepNames": ["node"],
+      "groupName": "minimum supported Node.js version",
+      // Only one alternative can be dropped per update, so when several of them are end-of-life,
+      // e.g. in `^18 || ^20 || >=22`, don't skip over the next one (LTS lines before v27 are two majors apart).
+      "maxMajorIncrement": 2
+    },
+    {
+      "matchDepTypes": ["engines-single-range"],
+      "matchDepNames": ["node"],
+      "enabled": false
+    }
+  ]
+}

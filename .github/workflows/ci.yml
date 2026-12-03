@@ -12,4 +12,4 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - run: npx --yes --package renovate -- renovate-config-validator npm.json5 --strict
+      - run: npx --yes --package renovate -- renovate-config-validator npm.json5 node.json5 node-oldest-maintained.json5 --strict
