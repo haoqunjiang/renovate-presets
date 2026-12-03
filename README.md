@@ -23,7 +23,7 @@ Add this into `renovate.json`:
 - `engines.node` ranges that admit several release lines, like `>=22` or `^22.18.0 || >=24.12.0`, lose a release line once it reaches end-of-life.
 
 For packages that have to run on every maintained Node.js release line, which is typically the case for libraries, add `node-oldest-maintained.json5`.
-`@types/node` and `engines.node` then follow the oldest maintained release line instead of the active LTS:
+`@types/node`, `@tsconfig/node*` and `engines.node` then follow the oldest maintained release line instead of the active LTS:
 
 ```json
 {
@@ -35,7 +35,7 @@ For packages that have to run on every maintained Node.js release line, which is
 }
 ```
 
-Or apply it to some of the `package.json` files only:
+Or apply it to some of the files only. List the tsconfig files too, so that their `extends` moves along with `@tsconfig/node*` in `package.json`:
 
 ```json
 {
@@ -45,7 +45,7 @@ Or apply it to some of the `package.json` files only:
   ],
   "packageRules": [
     {
-      "matchFileNames": ["package.json"],
+      "matchFileNames": ["package.json", "tsconfig.json"],
       "extends": ["github>haoqunjiang/renovate-presets:node-oldest-maintained.json5"]
     }
   ]

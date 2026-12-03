@@ -6,7 +6,7 @@
 //
 //     "packageRules": [
 //       {
-//         "matchFileNames": ["package.json"],
+//         "matchFileNames": ["package.json", "tsconfig.json"],
 //         "extends": ["github>haoqunjiang/renovate-presets:node-oldest-maintained.json5"]
 //       }
 //     ]
@@ -31,6 +31,20 @@
       "overrideDatasource": "custom.node-oldest-maintained",
       "rangeStrategy": "bump",
       "groupName": "minimum supported Node.js version"
+    },
+
+    // And for the `@tsconfig/node*` base, in `package.json` and in the tsconfig files that extend it.
+    // e.g. `@tsconfig/node22` becomes `@tsconfig/node24` after April 30, 2027.
+    {
+      "matchDepTypes": ["tsconfig-base"],
+      "enabled": true,
+      "groupName": "minimum supported Node.js version"
+    },
+    // Renovate would otherwise replace it with the next one right away.
+    {
+      "matchPackageNames": ["@tsconfig/node**"],
+      "matchUpdateTypes": ["replacement"],
+      "enabled": false
     }
   ]
 }

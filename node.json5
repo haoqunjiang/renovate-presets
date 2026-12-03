@@ -60,6 +60,34 @@
       "datasourceTemplate": "custom.node-oldest-maintained",
       "versioningTemplate": "npm",
       "autoReplaceStringTemplate": '"node": "'
+    },
+
+    // `@tsconfig/node<major>` carries the release line in its name.
+    // Renovate moves on to the next one with its built-in replacement rules, as soon as it knows about it,
+    // which is close enough to following the active LTS.
+    // To follow the oldest maintained release line instead, track that major version separately,
+    // in the `extends` of tsconfig files and in `package.json`.
+    // e.g. `"@tsconfig/node22": "^22.0.7"` becomes `"@tsconfig/node24": "^24.0.0"` after April 30, 2027.
+    // It only takes effect with `node-oldest-maintained.json5`.
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["**/{j,t}sconfig.json", "**/{j,t}sconfig.*.json"],
+      "matchStrings": ['"@tsconfig/node(?<currentValue>\\d+)'],
+      "depNameTemplate": "@tsconfig/node",
+      "depTypeTemplate": "tsconfig-base",
+      "datasourceTemplate": "custom.node-oldest-maintained",
+      "versioningTemplate": "npm",
+      "autoReplaceStringTemplate": '"@tsconfig/node{{{newValue}}}'
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)package\\.json$/"],
+      "matchStrings": ['"@tsconfig/node\\d+"\\s*:\\s*"(?<currentValue>[^"]+)"'],
+      "depNameTemplate": "@tsconfig/node",
+      "depTypeTemplate": "tsconfig-base",
+      "datasourceTemplate": "custom.node-oldest-maintained",
+      "versioningTemplate": "npm",
+      "autoReplaceStringTemplate": '"@tsconfig/node{{{newMajor}}}": "{{{newValue}}}"'
     }
   ],
 
@@ -106,6 +134,13 @@
     {
       "matchDepTypes": ["engines-single-range"],
       "matchDepNames": ["node"],
+      "enabled": false
+    },
+
+    // Leave `@tsconfig/node*` to the built-in replacement rules, unless `node-oldest-maintained.json5` is applied
+    {
+      "matchDepTypes": ["tsconfig-base"],
+      "rangeStrategy": "replace",
       "enabled": false
     }
   ]
