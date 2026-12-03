@@ -51,7 +51,7 @@
     {
       "matchDepNames": ["typescript"],
       "groupName": "typescript",
-      "rangeStrategy": "tilde",
+      "rangeStrategy": "replace",
       "separateMinorPatch": true,
       "separateMultipleMinor": true
     },
@@ -61,7 +61,7 @@
       "matchDepNames": ["eslint-plugin-vue"],
       "matchNewValue": "10.*",
       "groupName": "eslint-plugin-vue",
-      "rangeStrategy": "tilde"
+      "rangeStrategy": "replace"
     },
 
     // Prettier, when used as a devDependency to format code, should be pinned.
@@ -86,7 +86,7 @@
     {
       "matchDepNames": ["oxlint", "eslint-plugin-oxlint", "oxfmt"],
       "groupName": "oxc packages",
-      "rangeStrategy": "tilde",
+      "rangeStrategy": "replace",
       "separateMinorPatch": false
     }
   ]
